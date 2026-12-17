@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلن اصلی | پنل مدیریت سرویس‌ها و ربات‌ها</title>
+  <!-- فونت‌ها فقط بهبود تدریجی‌اند؛ پنل بدون اینترنت هم کامل استایل دارد -->
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-ink antialiased">
+
+<!-- ورود -->
+<section id="login-view" class="hidden flex-1 railway-canvas items-center justify-center p-4">
+  <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-7 fade-in">
+    <div class="flex items-center gap-3 mb-7">
+      <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">پلن اصلی</h1>
+        <p class="text-sm text-slate-500 mt-0.5">مدیریت ربات‌های تلگرام روی سرور شما</p>
+      </div>
+    </div>
+    <form id="login-form" class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1.5" for="login-username">نام کاربری</label>
+        <input id="login-username" autocomplete="username" required class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1.5" for="login-password">رمز عبور</label>
+        <input id="login-password" type="password" autocomplete="current-password" required class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+      </div>
+      <p id="login-error" class="hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+      <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition shadow-sm">ورود به پنل</button>
+    </form>
+  </div>
+</section>
+
+<!-- برنامه اصلی -->
+<div id="app-view" class="hidden flex-1 flex-col">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="brand-btn" class="flex items-center gap-2.5 text-slate-900 hover:opacity-80 transition shrink-0">
+        <span class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        </span>
+        <span class="font-bold text-base tracking-tight">پلن اصلی</span>
+      </button>
+      <div class="hidden sm:flex items-center gap-2 text-sm text-slate-400 min-w-0">
+        <svg class="w-4 h-4 rotate-180 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span id="breadcrumb-current" class="text-slate-700 font-medium truncate">محیط اجرایی (Production)</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div id="server-pill" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600">
+        <span id="server-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span id="server-text">در حال بررسی سرور</span>
+      </div>
+      <button id="panel-settings-btn" class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">تنظیمات پنل</button>
+      <span id="admin-name" class="hidden lg:block text-xs text-slate-500"></span>
+      <button id="logout-btn" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">خروج</button>
+      <button id="new-bot-btn" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>ربات جدید</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col">
+    <!-- پروژه‌ها -->
+    <section id="view-projects" class="flex-1 railway-canvas p-4 sm:p-8 fade-in">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">سرویس‌ها و ربات‌ها</h1>
+            <p id="projects-summary" class="text-sm text-slate-500 mt-1">هر ربات در فضای ایزوله خودش اجرا می‌شود. برای مدیریت دقیق روی کارت آن کلیک کنید.</p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="search-input" type="text" placeholder="جستجو در ربات‌ها..." class="w-full bg-white border border-slate-200 rounded-lg pr-9 pl-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition">
+          </div>
+        </div>
+        <!-- وضعیت سرور -->
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class="text-base font-bold text-slate-900">وضعیت سرور</h2>
+          <span id="srv-updated" class="text-xs text-slate-400">در حال دریافت آمار…</span>
+        </div>
+        <div id="server-stats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <span class="text-xs font-medium text-slate-500">پردازنده (CPU)</span>
+            <div class="mt-2 flex items-baseline gap-2"><span id="srv-cpu" class="text-2xl font-bold text-slate-900 font-mono">—</span><span id="srv-cpu-cores" class="text-xs text-slate-400"></span></div>
+            <canvas id="chart-cpu" class="srv-chart" height="56"></canvas>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <span class="text-xs font-medium text-slate-500">حافظه (RAM)</span>
+            <div class="mt-2 flex items-baseline gap-2"><span id="srv-ram" class="text-2xl font-bold text-slate-900 font-mono">—</span><span id="srv-ram-detail" class="text-xs text-slate-400"></span></div>
+            <canvas id="chart-ram" class="srv-chart" height="56"></canvas>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <span class="text-xs font-medium text-slate-500">دیسک</span>
+            <div class="mt-2 flex items-baseline gap-2"><span id="srv-disk" class="text-2xl font-bold text-slate-900 font-mono">—</span><span id="srv-disk-detail" class="text-xs text-slate-400"></span></div>
+            <canvas id="chart-disk" class="srv-chart" height="56"></canvas>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <span class="text-xs font-medium text-slate-500">بار سیستم و آپتایم</span>
+            <div class="mt-2 flex items-baseline gap-2"><span id="srv-load" class="text-2xl font-bold text-slate-900 font-mono">—</span><span class="text-xs text-slate-400">Load 1m</span></div>
+            <canvas id="chart-load" class="srv-chart" height="56"></canvas>
+            <p class="text-xs text-slate-400 mt-2">آپتایم سرور: <span id="srv-uptime" class="font-mono">—</span></p>
+            <p class="text-xs text-slate-400 mt-1">شبکه: <span id="srv-net" class="font-mono" dir="ltr">—</span></p>
+          </div>
+        </div>
+
+        <div id="bots-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="bots-empty" class="hidden bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+          <h3 class="font-bold text-slate-900">هنوز سرویسی ساخته نشده است</h3>
+          <p class="text-sm text-slate-500 mt-2">از مخزن گیت‌هاب مستقر کنید یا فایل ZIP پروژه را آپلود نمایید.</p>
+          <button id="empty-new-bot-btn" class="mt-5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">ساخت اولین ربات</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- جزئیات ربات -->
+    <section id="view-detail" class="hidden flex-1 flex-col fade-in">
+      <div class="bg-white border-b border-slate-200 px-4 sm:px-8 pt-6">
+        <div class="max-w-6xl mx-auto">
+          <button id="back-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 mb-4 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            بازگشت به همه سرویس‌ها
+          </button>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6">
+            <div class="flex items-center gap-4 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h2 id="detail-name" class="text-xl font-bold text-slate-900">نام ربات</h2>
+                  <span id="detail-status-badge"></span>
+                </div>
+                <p id="detail-meta" class="text-xs text-slate-500 mt-1 font-mono truncate" dir="ltr"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="btn-start" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">شروع سرویس</button>
+              <button id="btn-toggle-status" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">توقف سرویس</button>
+              <button id="btn-restart" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 hover:bg-slate-800 text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                راه‌اندازی مجدد
+              </button>
+            </div>
+          </div>
+          <nav class="flex items-center gap-6 overflow-x-auto custom-scroll -mb-px">
+            <button data-tab="overview" class="tab-btn pb-3 text-sm font-medium border-b-2 whitespace-nowrap transition">نمای کلی</button>
+            <button data-tab="logs" class="tab-btn pb-3 text-sm font-medium border-b-2 whitespace-nowrap transition">لاگ‌ها و کنسول</button>
+            <button data-tab="env" class="tab-btn pb-3 text-sm font-medium border-b-2 whitespace-nowrap transition">متغیرهای محیطی (Env)</button>
+            <button data-tab="settings" class="tab-btn pb-3 text-sm font-medium border-b-2 whitespace-nowrap transition">تنظیمات</button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="flex-1 p-4 sm:p-8 bg-canvas">
+        <div class="max-w-6xl mx-auto">
+          <div id="tab-overview" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <span class="text-xs font-medium text-slate-500">مصرف پردازنده (CPU)</span>
+                <div class="mt-2 flex items-baseline gap-2"><span id="stat-cpu" class="text-2xl font-bold text-slate-900 font-mono">0%</span><span class="text-xs text-slate-400">از یک هسته</span></div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden"><div id="bar-cpu" class="h-full bg-slate-800 rounded-full transition-all" style="width:0%"></div></div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <span class="text-xs font-medium text-slate-500">مصرف حافظه (RAM)</span>
+                <div class="mt-2 flex items-baseline gap-2"><span id="stat-ram" class="text-2xl font-bold text-slate-900 font-mono">0 MB</span></div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden"><div id="bar-ram" class="h-full bg-slate-800 rounded-full transition-all" style="width:0%"></div></div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <span class="text-xs font-medium text-slate-500">مدت زمان فعال (Uptime)</span>
+                <div class="mt-2"><span id="stat-uptime" class="text-2xl font-bold text-slate-900 font-mono">—</span></div>
+                <p id="stat-uptime-note" class="text-xs text-slate-400 mt-3">سرویس متوقف است</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <span class="text-xs font-medium text-slate-500">شناسه پردازش (PID)</span>
+                <div class="mt-2"><span id="stat-pid" class="text-2xl font-bold text-slate-900 font-mono">—</span></div>
+                <p class="text-xs text-slate-400 mt-3">مدیریت‌شده توسط پنل</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-slate-900">آخرین رویدادها و استقرارها</h3>
+                  <span class="text-xs text-slate-400">به‌روزرسانی زنده</span>
+                </div>
+                <div id="events-list" class="divide-y divide-slate-100 text-sm"></div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-5">
+                <h3 class="text-sm font-semibold text-slate-900 mb-4">مشخصات سرویس</h3>
+                <dl id="overview-details" class="space-y-3 text-sm"></dl>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-logs" class="tab-content hidden">
+            <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+              <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
+                  <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3"/></svg>
+                  خروجی استاندارد (stdout / stderr)
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="flex items-center gap-1.5 text-xs text-slate-600"><input id="logs-auto" type="checkbox" checked class="accent-slate-900"> به‌روزرسانی خودکار</label>
+                  <button id="logs-download" class="text-xs text-slate-500 hover:text-slate-900 px-2.5 py-1 rounded border border-slate-200 bg-white transition">دانلود لاگ</button>
+                  <button id="logs-clear" class="text-xs text-slate-500 hover:text-slate-900 px-2.5 py-1 rounded border border-slate-200 bg-white transition">پاک‌سازی</button>
+                </div>
+              </div>
+              <div id="logs-container" dir="ltr" class="p-4 h-96 overflow-y-auto custom-scroll font-mono text-xs leading-relaxed text-slate-700 bg-white space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div id="tab-env" class="tab-content hidden">
+            <div class="bg-white border border-slate-200 rounded-xl p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900">متغیرهای محیطی (Environment Variables)</h3>
+                  <p class="text-xs text-slate-500 mt-1">توکن‌ها و تنظیمات حساس این ربات را در اینجا مدیریت کنید. با ری‌استارت اعمال می‌شوند.</p>
+                </div>
+                <button id="env-add" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg transition">+ افزودن متغیر</button>
+              </div>
+              <div id="env-list" class="space-y-3"></div>
+              <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+                <button id="env-save" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">ذخیره تغییرات</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-settings" class="tab-content hidden space-y-6">
+            <div class="bg-white border border-slate-200 rounded-xl p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900">منبع استقرار (Source)</h3>
+                  <p class="text-xs text-slate-500 mt-1">مخزن گیت‌هاب یا فایل فشرده متصل به این سرویس را مدیریت کنید.</p>
+                </div>
+                <span id="setting-source-badge" class="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full">ZIP Upload</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5 max-w-md">
+                <button type="button" id="setting-src-github" class="py-2 text-xs font-medium rounded-lg transition">مخزن گیت‌هاب (GitHub)</button>
+                <button type="button" id="setting-src-upload" class="py-2 text-xs font-medium rounded-lg transition">آپلود فایل (ZIP)</button>
+              </div>
+              <div id="setting-github-fields" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 mb-1.5">آدرس مخزن (Repo URL)</label>
+                  <input id="setting-source-url" type="text" dir="ltr" placeholder="https://github.com/user/my-bot" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1.5">شاخه (Branch)</label>
+                  <input id="setting-branch" type="text" dir="ltr" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+                </div>
+              </div>
+              <div class="mt-5 pt-5 border-t border-slate-100">
+                <label class="block text-xs font-medium text-slate-600 mb-1.5">آپلود سورس جدید (ZIP)</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="source-file" type="file" accept=".zip" class="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50">
+                  <button id="source-upload" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">آپلود سورس</button>
+                  <button id="deps-install" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">اجرای Build</button>
+                  <button id="source-download" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">دانلود سورس</button>
+                </div>
+                <h4 class="text-xs font-semibold text-slate-700 mt-5 mb-2">فایل‌های فعلی</h4>
+                <ul id="files-list" dir="ltr" class="text-left font-mono text-xs text-slate-600 divide-y divide-slate-100 border border-slate-100 rounded-lg overflow-hidden"></ul>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-6">
+              <h3 class="text-sm font-semibold text-slate-900 mb-1">پیکربندی ساخت و اجرا (Build &amp; Deploy)</h3>
+              <p class="text-xs text-slate-500 mb-5">دستوراتی که هنگام نصب وابستگی‌ها و اجرای نهایی ربات فراخوانی می‌شوند. هر دو داخل محیط مجازی اختصاصی ربات اجرا می‌شوند.</p>
+              <div class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">نام نمایشی سرویس</label>
+                    <input id="setting-name" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">فایل اجرایی پیش‌فرض</label>
+                    <input id="setting-entrypoint" type="text" dir="ltr" placeholder="main.py" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">دستور ساخت / نصب (Build Command)</label>
+                    <input id="setting-build-cmd" type="text" dir="ltr" placeholder="pip install -r requirements.txt" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">دستور اجرا (Start Command)</label>
+                    <input id="setting-cmd" type="text" dir="ltr" placeholder="python3 main.py" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+                  </div>
+                </div>
+                <label class="flex items-center gap-2 text-sm text-slate-700"><input id="setting-autorestart" type="checkbox" class="accent-slate-900"> ری‌استارت خودکار هنگام کرش</label>
+              </div>
+              <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">
+                <button id="bot-backup" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">دانلود بکاپ این ربات</button>
+                <button id="redeploy-btn" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">اجرای مجدد Build و Deploy</button>
+                <button id="settings-save" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">ذخیره تنظیمات</button>
+              </div>
+            </div>
+
+            <div class="bg-white border border-rose-200 rounded-xl p-6">
+              <h3 class="text-sm font-semibold text-rose-700">منطقه خطر</h3>
+              <p class="text-xs text-slate-500 mt-1">حذف این سرویس باعث توقف دائمی ربات و پاک شدن سورس و لاگ‌های آن می‌شود.</p>
+              <button id="bot-delete" class="mt-4 px-4 py-2 rounded-lg text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">حذف این ربات</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- تنظیمات پنل -->
+    <section id="view-panel-settings" class="hidden flex-1 railway-canvas p-4 sm:p-8 fade-in">
+      <div class="max-w-6xl mx-auto">
+        <button id="settings-back-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 mb-4 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          بازگشت به همه سرویس‌ها
+        </button>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">تنظیمات پنل</h1>
+        <p id="settings-summary" class="text-sm text-slate-500 mt-1 mb-8">اطلاعات ورود، بکاپ و آپدیت پنل</p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white border border-slate-200 rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-slate-900 mb-5">اطلاعات ورود ادمین</h3>
+            <div class="space-y-4">
+              <div><label class="block text-xs font-medium text-slate-600 mb-1.5">نام کاربری</label><input id="adm-username" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10"></div>
+              <div><label class="block text-xs font-medium text-slate-600 mb-1.5">رمز فعلی</label><input id="adm-current" type="password" autocomplete="current-password" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10"></div>
+              <div><label class="block text-xs font-medium text-slate-600 mb-1.5">رمز جدید</label><input id="adm-new" type="password" autocomplete="new-password" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10"></div>
+            </div>
+            <button id="adm-save" class="mt-5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">تغییر اطلاعات ورود</button>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-slate-900 mb-2">بکاپ و بازیابی</h3>
+            <p class="text-xs text-slate-500">بکاپ کامل شامل همه ربات‌ها، سورس‌ها، متغیرهای محیطی و تنظیمات پنل است.</p>
+            <button id="backup-download" class="mt-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">دانلود بکاپ کامل</button>
+            <div class="mt-6 pt-5 border-t border-slate-100">
+              <p class="text-xs text-slate-500 mb-3">بازیابی، داده فعلی پنل را با بکاپ جایگزین می‌کند و همه ربات‌ها متوقف می‌شوند.</p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="restore-file" type="file" accept=".zip" class="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50">
+                <button id="restore-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">بازیابی از بکاپ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-slate-900 mb-2">آپدیت پنل</h3>
+            <p class="text-xs text-slate-500">نسخه فعلی: <strong id="update-version" dir="ltr" class="font-mono"></strong></p>
+            <label class="block text-xs font-medium text-slate-600 mt-5 mb-1.5">آدرس منبع آپدیت (فایل ZIP نسخه جدید)</label>
+            <input id="update-url" dir="ltr" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+            <div class="flex gap-2 mt-4">
+              <button id="update-url-save" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">ذخیره آدرس</button>
+              <button id="update-run" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">آپدیت پنل</button>
+            </div>
+            <pre id="update-log" dir="ltr" class="mt-4 h-36 overflow-y-auto custom-scroll font-mono text-xs leading-relaxed text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-3 text-left"></pre>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-6">
+            <h3 class="text-sm font-semibold text-slate-900 mb-5">درباره پنل</h3>
+            <dl id="about-details" class="space-y-3 text-sm"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- مودال ربات جدید -->
+<div id="modal-new-bot" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-6 shadow-xl fade-in max-h-[92vh] overflow-y-auto custom-scroll">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 class="text-base font-bold text-slate-900">استقرار ربات جدید (Deploy Service)</h3>
+        <p class="text-xs text-slate-500 mt-0.5">از مخزن گیت‌هاب نصب کنید یا فایل پروژه را آپلود نمایید.</p>
+      </div>
+      <button id="modal-close" class="text-slate-400 hover:text-slate-700" aria-label="بستن">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+      <button type="button" id="src-btn-github" class="py-2 text-xs font-medium rounded-lg transition">مخزن گیت‌هاب (GitHub)</button>
+      <button type="button" id="src-btn-upload" class="py-2 text-xs font-medium rounded-lg transition">آپلود فایل (ZIP)</button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1.5">نام سرویس</label>
+        <input id="new-bot-name" type="text" placeholder="مثلاً: ربات فروشگاهی" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+      </div>
+      <div id="source-fields-github" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">آدرس ریپازیتوری (GitHub URL)</label>
+          <input id="new-bot-repo" type="text" dir="ltr" placeholder="https://github.com/user/my-bot" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">شاخه (Branch)</label>
+          <input id="new-bot-branch" type="text" dir="ltr" value="main" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+        </div>
+      </div>
+      <div id="source-fields-upload" class="hidden">
+        <label class="block text-xs font-medium text-slate-600 mb-1.5">فایل فشرده پروژه (ZIP)</label>
+        <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-200 hover:border-slate-400 rounded-xl bg-slate-50 cursor-pointer transition">
+          <svg class="w-6 h-6 text-slate-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+          <span id="upload-file-label" class="text-xs text-slate-500">برای انتخاب فایل ZIP کلیک کنید</span>
+          <input id="new-bot-file" type="file" accept=".zip" class="hidden">
+        </label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">دستور ساخت (Build Command)</label>
+          <input id="new-bot-build-cmd" type="text" dir="ltr" value="pip install -r requirements.txt" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">دستور اجرا (Start Command)</label>
+          <input id="new-bot-cmd" type="text" dir="ltr" value="python3 main.py" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+        </div>
+      </div>
+    </div>
+    <div class="mt-6 flex items-center justify-end gap-2">
+      <button id="modal-cancel" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">انصراف</button>
+      <button id="modal-create" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 hover:bg-slate-800 text-white transition">شروع نصب و استقرار</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-6 left-6 z-50 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg transition-all max-w-sm"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

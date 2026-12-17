@@ -1,0 +1,22 @@
+# داده‌های پنل و ربات‌ها (هرگز وارد گیت نشوند)
+data/
+bots/
+backups/
+*.db
+*.db-journal
+.env
+*.env
+
+# محیط مجازی و کش پایتون
+venv/
+.venv/
+.venv-test/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# لاگ و فایل‌های موقت
+*.log
+*.zip
+*.tar.gz
+.DS_Store
