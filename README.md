@@ -23,7 +23,7 @@ A lightweight, minimal web panel for hosting Python Telegram bots on your own se
 bash <(curl -Ls https://raw.githubusercontent.com/NekoAnimeT/installers/main/install.sh)
 ```
 
-نصب‌کننده پورت، دامنه (اختیاری، برای SSL) و نام کاربری/رمز ادمین را می‌پرسد و بقیه کارها را خودش انجام می‌دهد: پیش‌نیازها، سرویس systemd، nginx و گواهی SSL.
+نصب‌کننده پورت، دامنه (اختیاری، برای SSL) و نام کاربری/رمز ادمین را می‌پرسد و بقیه کارها را خودش انجام می‌دهد: پیش‌نیازها، سرویس systemd، nginx و گواهی SSL. نصب‌کننده به زبان انگلیسی است (سبک 3x-ui)، اگر apt قفل باشد منتظر آزاد شدنش می‌ماند، و با دامنه پورت داخلی 80/443 قبول نمی‌کند (nginx روی آن‌ها گوش می‌دهد).
 
 ## آپدیت / Update
 
